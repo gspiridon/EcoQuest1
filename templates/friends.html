@@ -1,0 +1,610 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | Friends{% endblock %}
+
+{% block page_title %}Friends{% endblock %}
+
+{% block page_subtitle %}
+    Together we make a bigger impact
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/friends.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- REUSABLE USER AVATAR -->
+
+{% macro user_avatar(person) %}
+
+    <div class="friend-avatar">
+        {{ person.username[0]|upper }}
+    </div>
+
+{% endmacro %}
+
+
+<!-- REUSABLE ACTION FORM -->
+
+{% macro action_button(endpoint, item_id, label, icon, css_class) %}
+
+    <form method="POST"
+          action="{{ url_for(endpoint, **({'receiver_id': item_id} if endpoint == 'friend_request' else {'friendship_id': item_id})) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session['csrf_token'] }}">
+
+        <button type="submit"
+                class="{{ css_class }}">
+
+            <i class="fa-solid fa-{{ icon }}"></i>
+            {{ label }}
+
+        </button>
+
+    </form>
+
+{% endmacro %}
+
+
+<!-- FRIENDS BANNER -->
+
+<section class="friends-banner">
+
+    <div class="friends-banner-content">
+
+        <span class="welcome-label">
+            BETTER TOGETHER
+        </span>
+
+        <h1>Grow your eco community.</h1>
+
+        <p>
+            Connect with friends, celebrate your progress
+            and make a positive impact together.
+        </p>
+
+    </div>
+
+    <div class="friends-decoration">
+
+        <i class="fa-solid fa-users"></i>
+
+    </div>
+
+</section>
+
+
+<!-- FRIENDS STATISTICS -->
+
+<section class="friends-stats">
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+            <i class="fa-solid fa-user-group"></i>
+        </div>
+
+        <span class="stat-label">My Friends</span>
+
+        <h2>{{ friends_list|length }}</h2>
+
+        <small>Your eco community</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-user-plus"></i>
+        </div>
+
+        <span class="stat-label">Incoming Requests</span>
+
+        <h2>{{ incoming_requests|length }}</h2>
+
+        <small>Waiting for your response</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon orange">
+            <i class="fa-solid fa-paper-plane"></i>
+        </div>
+
+        <span class="stat-label">Sent Requests</span>
+
+        <h2>{{ outgoing_requests|length }}</h2>
+
+        <small>Waiting for acceptance</small>
+
+    </article>
+
+</section>
+
+
+<!-- SEARCH USERS -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Find Friends</h2>
+
+            <p>Search for other EcoQuest users.</p>
+
+        </div>
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+        </div>
+
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('friends') }}"
+          class="friend-search-form">
+
+        <div class="friend-search-input">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input type="search"
+                   name="q"
+                   value="{{ search_term }}"
+                   placeholder="Search by username..."
+                   aria-label="Search by username"
+                   maxlength="30"
+                   required>
+
+        </div>
+
+        <button type="submit"
+                class="btn-primary">
+
+            Search
+
+        </button>
+
+        {% if search_term %}
+
+            <a href="{{ url_for('friends') }}"
+               class="btn-outline">
+
+                Clear
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+
+    {% if search_term %}
+
+        <div class="search-results">
+
+            <h3>
+                Search results
+                ({{ search_results|length }})
+            </h3>
+
+            {% for person in search_results %}
+
+                <article class="friend-row">
+
+                    {{ user_avatar(person) }}
+
+                    <div class="friend-info">
+
+                        <h3>{{ person.username }}</h3>
+
+                        <p>
+
+                            Level {{ person.level.level }}
+                            · {{ person.level.name }}
+
+                        </p>
+
+                    </div>
+
+                    <div class="friend-row-actions">
+
+                        {% if person.relationship_status == "none" %}
+
+                            {{ action_button(
+                                "friend_request",
+                                person.id,
+                                "Add Friend",
+                                "user-plus",
+                                "btn-primary"
+                            ) }}
+
+                        {% elif person.relationship_status == "friends" %}
+
+                            <span class="relationship-label is-friend">
+
+                                <i class="fa-solid fa-circle-check"></i>
+
+                                Friends
+
+                            </span>
+
+                        {% elif person.relationship_status == "outgoing" %}
+
+                            <span class="relationship-label pending">
+
+                                <i class="fa-solid fa-clock"></i>
+
+                                Pending
+
+                            </span>
+
+                            {{ action_button(
+                                "friend_cancel",
+                                person.friendship_id,
+                                "Cancel",
+                                "xmark",
+                                "btn-outline"
+                            ) }}
+
+                        {% elif person.relationship_status == "incoming" %}
+
+                            {{ action_button(
+                                "friend_accept",
+                                person.friendship_id,
+                                "Accept",
+                                "check",
+                                "btn-primary"
+                            ) }}
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="friend-empty">
+
+                    <i class="fa-solid fa-user-slash"></i>
+
+                    <h3>No users found</h3>
+
+                    <p>Try searching for another username.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- FRIEND REQUESTS -->
+
+<section class="friend-requests-grid">
+
+
+    <!-- INCOMING REQUESTS -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Friend Requests</h2>
+
+                <p>People who want to connect with you.</p>
+
+            </div>
+
+            <div class="level-badge">
+                {{ incoming_requests|length }}
+            </div>
+
+        </div>
+
+        <div class="friend-list">
+
+            {% for person in incoming_requests %}
+
+                <article class="friend-row request-row">
+
+                    {{ user_avatar(person) }}
+
+                    <div class="friend-info">
+
+                        <h3>{{ person.username }}</h3>
+
+                        <p>Wants to be your friend</p>
+
+                    </div>
+
+                    <div class="friend-row-actions">
+
+                        {{ action_button(
+                            "friend_accept",
+                            person.friendship_id,
+                            "Accept",
+                            "check",
+                            "btn-primary"
+                        ) }}
+
+                        {{ action_button(
+                            "friend_decline",
+                            person.friendship_id,
+                            "Decline",
+                            "xmark",
+                            "friend-danger-btn"
+                        ) }}
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="friend-empty">
+
+                    <i class="fa-solid fa-inbox"></i>
+
+                    <h3>No incoming requests</h3>
+
+                    <p>New friend requests will appear here.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+
+    <!-- OUTGOING REQUESTS -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Sent Requests</h2>
+
+                <p>Requests waiting for a response.</p>
+
+            </div>
+
+            <div class="level-badge">
+                {{ outgoing_requests|length }}
+            </div>
+
+        </div>
+
+        <div class="friend-list">
+
+            {% for person in outgoing_requests %}
+
+                <article class="friend-row request-row">
+
+                    {{ user_avatar(person) }}
+
+                    <div class="friend-info">
+
+                        <h3>{{ person.username }}</h3>
+
+                        <p>
+
+                            <i class="fa-solid fa-clock"></i>
+
+                            Pending acceptance
+
+                        </p>
+
+                    </div>
+
+                    <div class="friend-row-actions">
+
+                        {{ action_button(
+                            "friend_cancel",
+                            person.friendship_id,
+                            "Cancel",
+                            "xmark",
+                            "btn-outline"
+                        ) }}
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="friend-empty">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+
+                    <h3>No sent requests</h3>
+
+                    <p>Find someone and send a friend request.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- MY FRIENDS -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>My Friends</h2>
+
+            <p>Discover how your friends are making an impact.</p>
+
+        </div>
+
+        <div class="level-badge">
+
+            {{ friends_list|length }} friends
+
+        </div>
+
+    </div>
+
+
+    {% if friends_list %}
+
+        <div class="friends-grid">
+
+            {% for person in friends_list %}
+
+                <article class="friend-card">
+
+                    <div class="friend-card-header">
+
+                        {{ user_avatar(person) }}
+
+                        <div class="friend-info">
+
+                            <h3>{{ person.username }}</h3>
+
+                            <p>{{ person.level.name }}</p>
+
+                        </div>
+
+                        <div class="friend-level">
+
+                            <i class="fa-solid fa-{{ person.level.icon }}"></i>
+
+                            Lv. {{ person.level.level }}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="friend-card-stats">
+
+                        <div>
+
+                            <i class="fa-solid fa-bolt friend-xp-icon"></i>
+
+                            <span>Experience</span>
+
+                            <strong>{{ person.xp }} XP</strong>
+
+                        </div>
+
+                        <div>
+
+                            <i class="fa-solid fa-recycle"></i>
+
+                            <span>Recycled</span>
+
+                            <strong>
+                                {{ person.total_recycled }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="friend-since">
+
+                        <i class="fa-solid fa-calendar-days"></i>
+
+                        Friends since
+                        {{ person.accepted_at[:10] if person.accepted_at else "Unknown" }}
+
+                    </div>
+
+
+                    <div class="friend-card-actions">
+
+                       <a href="{{ url_for('challenges', friend=person.id) }}#createChallenge"
+   class="btn-primary">
+
+    <i class="fa-solid fa-trophy"></i>
+
+    Challenge Friend
+
+</a>
+
+                        </button>
+
+                        <form method="POST"
+                              action="{{ url_for('friend_remove', friendship_id=person.friendship_id) }}"
+                              onsubmit="return confirm('Remove this friend from your list?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ session['csrf_token'] }}">
+
+                            <button type="submit"
+                                    class="friend-danger-btn"
+                                    aria-label="Remove friend"
+                                    title="Remove friend">
+
+                                <i class="fa-solid fa-user-minus"></i>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="friend-empty large-empty">
+
+            <i class="fa-solid fa-user-group"></i>
+
+            <h3>Your eco community starts here!</h3>
+
+            <p>
+                Search for a username and send
+                your first friend request.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

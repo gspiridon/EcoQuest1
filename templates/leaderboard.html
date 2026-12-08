@@ -1,0 +1,717 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | Leaderboard{% endblock %}
+
+{% block page_title %}Friends Leaderboard{% endblock %}
+
+{% block page_subtitle %}
+    Small actions. Friendly competition. Big impact.
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/leaderboard.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+{% set data = leaderboard_data %}
+
+
+<!-- LEADERBOARD BANNER -->
+
+<section class="leaderboard-banner">
+
+    <div class="leaderboard-banner-content">
+
+        <span class="welcome-label">
+            RISE TO THE TOP
+        </span>
+
+        <h1>Every bottle brings you closer.</h1>
+
+        <p>
+            Discover how you rank among your friends,
+            celebrate your achievements and keep
+            making a positive impact.
+        </p>
+
+        <a href="{{ url_for('recycling') }}"
+           class="btn-white">
+
+            <i class="fa-solid fa-recycle"></i>
+
+            Earn More XP
+
+        </a>
+
+    </div>
+
+    <div class="leaderboard-decoration">
+
+        <i class="fa-solid fa-ranking-star"></i>
+
+    </div>
+
+</section>
+
+
+<!-- PERSONAL STATISTICS -->
+
+<section class="leaderboard-stats">
+
+    <article class="stat-card">
+
+        <div class="stat-icon orange">
+
+            <i class="fa-solid fa-trophy"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Your Position
+        </span>
+
+        <h2>#{{ data.current_user.rank }}</h2>
+
+        <small>
+            Out of {{ data.participant_count }} participants
+        </small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-{{ data.metric_icon }}"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Your Score
+        </span>
+
+        <h2>{{ data.current_user.score }}</h2>
+
+        <small>{{ data.metric_label }}</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+
+            <i class="fa-solid fa-users"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Participants
+        </span>
+
+        <h2>{{ data.participant_count }}</h2>
+
+        <small>You and your friends</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon purple">
+
+            <i class="fa-solid fa-medal"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Challenges Won
+        </span>
+
+        <h2>{{ data.current_user.wins }}</h2>
+
+        <small>
+
+            {% if data.period == "weekly" %}
+
+                Last 7 days
+
+            {% else %}
+
+                Lifetime victories
+
+            {% endif %}
+
+        </small>
+
+    </article>
+
+</section>
+
+
+<!-- LEADERBOARD FILTERS -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Leaderboard Filters</h2>
+
+            <p>Choose how you want to compare your progress.</p>
+
+        </div>
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-sliders"></i>
+
+        </div>
+
+    </div>
+
+    <div class="leaderboard-filter-layout">
+
+        <div class="leaderboard-filter-group">
+
+            <span class="filter-label">
+                Ranking category
+            </span>
+
+            <div class="leaderboard-tabs">
+
+                {% for key, details in metrics.items() %}
+
+                    <a href="{{ url_for(
+                        'leaderboard',
+                        metric=key,
+                        period=data.period
+                    ) }}"
+
+                       class="leaderboard-tab
+                       {% if data.metric == key %}active{% endif %}"
+
+                       {% if data.metric == key %}
+                           aria-current="true"
+                       {% endif %}>
+
+                        <i class="fa-solid fa-{{ details.icon }}"></i>
+
+                        {{ details.label }}
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="leaderboard-filter-group">
+
+            <span class="filter-label">
+                Time period
+            </span>
+
+            <div class="leaderboard-tabs">
+
+                <a href="{{ url_for(
+                    'leaderboard',
+                    metric=data.metric,
+                    period='all'
+                ) }}"
+
+                   class="leaderboard-tab
+                   {% if data.period == 'all' %}active{% endif %}"
+
+                   {% if data.period == 'all' %}
+                       aria-current="true"
+                   {% endif %}>
+
+                    <i class="fa-solid fa-infinity"></i>
+
+                    All Time
+
+                </a>
+
+
+                <a href="{{ url_for(
+                    'leaderboard',
+                    metric=data.metric,
+                    period='weekly'
+                ) }}"
+
+                   class="leaderboard-tab
+                   {% if data.period == 'weekly' %}active{% endif %}"
+
+                   {% if data.period == 'weekly' %}
+                       aria-current="true"
+                   {% endif %}>
+
+                    <i class="fa-solid fa-calendar-week"></i>
+
+                    Last 7 Days
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PODIUM -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Top Eco Champions</h2>
+
+            <p>Meet the leaders of your eco community.</p>
+
+        </div>
+
+        <div class="level-badge">
+
+            {{ data.metric_label }}
+
+        </div>
+
+    </div>
+
+
+    {% if data.participant_count > 1 %}
+
+        <div class="podium">
+
+            {% for person in data.podium %}
+
+                <article class="podium-person
+                               podium-rank-{{ person.rank }}">
+
+                    <div class="podium-person-details">
+
+                        {% if person.rank == 1 %}
+
+                            <i class="fa-solid fa-crown podium-crown"></i>
+
+                        {% endif %}
+
+                        <div class="podium-avatar">
+
+                            {{ person.username[0]|upper }}
+
+                        </div>
+
+                        <h3>{{ person.username }}</h3>
+
+                        {% if person.is_current_user %}
+
+                            <span class="podium-you">
+                                You
+                            </span>
+
+                        {% endif %}
+
+                        <p>
+
+                            {{ person.score }}
+                            {{ data.metric_unit }}
+
+                        </p>
+
+                        <small>
+
+                            {{ person.level.name }}
+
+                        </small>
+
+                    </div>
+
+                    <div class="podium-platform">
+
+                        <i class="fa-solid fa-medal"></i>
+
+                        <strong>{{ person.rank }}</strong>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="leaderboard-empty">
+
+            <i class="fa-solid fa-user-group"></i>
+
+            <h3>Competition is better with friends!</h3>
+
+            <p>
+                Add friends to unlock your community podium.
+            </p>
+
+            <a href="{{ url_for('friends') }}"
+               class="btn-primary">
+
+                Find Friends
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- FULL LEADERBOARD -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Full Leaderboard</h2>
+
+            <p>
+
+                {% if data.period == "weekly" %}
+
+                    Your community activity over the last 7 days.
+
+                {% else %}
+
+                    Your community's lifetime achievements.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <div class="level-badge">
+
+            {{ data.participant_count }} participants
+
+        </div>
+
+    </div>
+
+
+    <div class="leaderboard-table-wrapper">
+
+        <table class="leaderboard-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Rank</th>
+
+                    <th>Player</th>
+
+                    <th>Level</th>
+
+                    <th class="{% if data.metric == 'xp' %}selected-column{% endif %}">
+
+                        Experience
+
+                        {% if data.metric == "xp" %}
+
+                            <i class="fa-solid fa-arrow-down"></i>
+
+                        {% endif %}
+
+                    </th>
+
+                    <th class="{% if data.metric == 'recycled' %}selected-column{% endif %}">
+
+                        Recycled
+
+                        {% if data.metric == "recycled" %}
+
+                            <i class="fa-solid fa-arrow-down"></i>
+
+                        {% endif %}
+
+                    </th>
+
+                    <th class="{% if data.metric == 'wins' %}selected-column{% endif %}">
+
+                        Wins
+
+                        {% if data.metric == "wins" %}
+
+                            <i class="fa-solid fa-arrow-down"></i>
+
+                        {% endif %}
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for person in data.entries %}
+
+                    <tr class="{% if person.is_current_user %}current-player{% endif %}">
+
+                        <!-- RANK -->
+
+                        <td>
+
+                            <span class="rank-number rank-{{ person.rank }}">
+
+                                {% if person.rank == 1 %}
+
+                                    <i class="fa-solid fa-crown"></i>
+
+                                {% elif person.rank in [2, 3] %}
+
+                                    <i class="fa-solid fa-medal"></i>
+
+                                {% endif %}
+
+                                {{ person.rank }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- USERNAME -->
+
+                        <td>
+
+                            <div class="leaderboard-player">
+
+                                <div class="leaderboard-avatar">
+
+                                    {{ person.username[0]|upper }}
+
+                                </div>
+
+                                <div class="leaderboard-player-info">
+
+                                    <strong>
+
+                                        {{ person.username }}
+
+                                        {% if person.is_current_user %}
+
+                                            <span class="you-label">
+                                                You
+                                            </span>
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                    <small>{{ person.level.name }}</small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- LEVEL -->
+
+                        <td>
+
+                            <span class="leaderboard-level">
+
+                                <i class="fa-solid fa-{{ person.level.icon }}"></i>
+
+                                Lv. {{ person.level.level }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- XP -->
+
+                        <td class="{% if data.metric == 'xp' %}selected-score{% endif %}">
+
+                            {{ person.xp }} XP
+
+                        </td>
+
+
+                        <!-- RECYCLED -->
+
+                        <td class="{% if data.metric == 'recycled' %}selected-score{% endif %}">
+
+                            {{ person.recycled }}
+
+                        </td>
+
+
+                        <!-- WINS -->
+
+                        <td class="{% if data.metric == 'wins' %}selected-score{% endif %}">
+
+                            {{ person.wins }}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <p class="leaderboard-note">
+
+        <i class="fa-solid fa-lock"></i>
+
+        This leaderboard is private and includes only
+        you and your accepted friends.
+
+    </p>
+
+</section>
+
+
+<!-- COMMUNITY IMPACT -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Community Impact</h2>
+
+            <p>Look at what you have achieved together.</p>
+
+        </div>
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-earth-europe"></i>
+
+        </div>
+
+    </div>
+
+    <div class="community-impact-grid">
+
+        <article class="community-impact-item">
+
+            <div class="community-icon green">
+
+                <i class="fa-solid fa-recycle"></i>
+
+            </div>
+
+            <strong>{{ data.community_recycled }}</strong>
+
+            <span>Packages recycled</span>
+
+        </article>
+
+
+        <article class="community-impact-item">
+
+            <div class="community-icon orange">
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </div>
+
+            <strong>{{ data.community_xp }} XP</strong>
+
+            <span>Experience earned</span>
+
+        </article>
+
+
+        <article class="community-impact-item">
+
+            <div class="community-icon blue">
+
+                <i class="fa-solid fa-trophy"></i>
+
+            </div>
+
+            <strong>{{ data.community_wins }}</strong>
+
+            <span>Participant victories</span>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- MOTIVATION CARD -->
+
+<section class="dashboard-card">
+
+    <div class="leaderboard-motivation">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-seedling"></i>
+
+        </div>
+
+        <div>
+
+            <h3>Keep growing together!</h3>
+
+            <p>
+                Every recycled package makes a difference.
+                Invite your friends and challenge each other
+                to build a greener future.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('challenges') }}"
+           class="btn-primary">
+
+            <i class="fa-solid fa-trophy"></i>
+
+            View Challenges
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

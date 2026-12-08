@@ -1,0 +1,411 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | Recycling{% endblock %}
+
+{% block page_title %}Log Recycling{% endblock %}
+
+{% block page_subtitle %}
+    Make every bottle count
+{% endblock %}
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/recycling.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- RECYCLING FORM -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+            <h2>New Recycling Session</h2>
+
+            <p>
+                Record the packages you returned
+                and earn experience points.
+            </p>
+        </div>
+
+        <div class="stat-icon green">
+            <i class="fa-solid fa-recycle"></i>
+        </div>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('recycling') }}"
+          id="recyclingForm">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session['csrf_token'] }}">
+
+        <div class="recycling-inputs">
+
+            <!-- PLASTIC -->
+
+            <div class="material-card">
+
+                <div class="material-icon plastic-icon">
+                    <i class="fa-solid fa-bottle-water"></i>
+                </div>
+
+                <div class="material-info">
+
+                    <h3>Plastic</h3>
+
+                    <p>PET bottles</p>
+
+                    <small>0.50 RON / package</small>
+
+                </div>
+
+                <div class="quantity-control">
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="plastic"
+                            data-step="-1"
+                            aria-label="Remove plastic bottle">
+
+                        <i class="fa-solid fa-minus"></i>
+
+                    </button>
+
+                    <input type="number"
+                           id="plastic"
+                           name="plastic"
+                           value="0"
+                           min="0"
+                           max="1000"
+                           step="1"
+                           aria-label="Plastic bottles"
+                           required>
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="plastic"
+                            data-step="1"
+                            aria-label="Add plastic bottle">
+
+                        <i class="fa-solid fa-plus"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- GLASS -->
+
+            <div class="material-card">
+
+                <div class="material-icon glass-icon">
+                    <i class="fa-solid fa-wine-bottle"></i>
+                </div>
+
+                <div class="material-info">
+
+                    <h3>Glass</h3>
+
+                    <p>Glass bottles</p>
+
+                    <small>0.50 RON / package</small>
+
+                </div>
+
+                <div class="quantity-control">
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="glass"
+                            data-step="-1"
+                            aria-label="Remove glass bottle">
+
+                        <i class="fa-solid fa-minus"></i>
+
+                    </button>
+
+                    <input type="number"
+                           id="glass"
+                           name="glass"
+                           value="0"
+                           min="0"
+                           max="1000"
+                           step="1"
+                           aria-label="Glass bottles"
+                           required>
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="glass"
+                            data-step="1"
+                            aria-label="Add glass bottle">
+
+                        <i class="fa-solid fa-plus"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- METAL -->
+
+            <div class="material-card">
+
+                <div class="material-icon metal-icon">
+                    <i class="fa-solid fa-can-food"></i>
+                </div>
+
+                <div class="material-info">
+
+                    <h3>Metal</h3>
+
+                    <p>Aluminium cans</p>
+
+                    <small>0.50 RON / package</small>
+
+                </div>
+
+                <div class="quantity-control">
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="metal"
+                            data-step="-1"
+                            aria-label="Remove metal can">
+
+                        <i class="fa-solid fa-minus"></i>
+
+                    </button>
+
+                    <input type="number"
+                           id="metal"
+                           name="metal"
+                           value="0"
+                           min="0"
+                           max="1000"
+                           step="1"
+                           aria-label="Metal cans"
+                           required>
+
+                    <button type="button"
+                            class="quantity-btn"
+                            data-target="metal"
+                            data-step="1"
+                            aria-label="Add metal can">
+
+                        <i class="fa-solid fa-plus"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SESSION SUMMARY -->
+
+        <div class="session-summary">
+
+            <h3>
+                <i class="fa-solid fa-chart-simple"></i>
+                Session Summary
+            </h3>
+
+            <div class="summary-grid"
+                 aria-live="polite">
+
+                <div class="summary-item">
+
+                    <i class="fa-solid fa-recycle"></i>
+
+                    <span>Total packages</span>
+
+                    <strong id="totalPackages">0</strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                    <span>Recovered deposit</span>
+
+                    <strong id="recoveredDeposit">
+                        0.00 RON
+                    </strong>
+
+                </div>
+
+                <div class="summary-item xp-summary">
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    <span>Experience points</span>
+
+                    <strong id="earnedXP">+0 XP</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p id="recyclingError"
+           class="recycling-error"
+           aria-live="polite">
+        </p>
+
+        <button type="submit"
+                class="btn-primary save-session-btn"
+                id="saveSessionButton">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Save Recycling Session
+
+        </button>
+
+        <p class="recycling-note">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            Only record eligible SGR packages that you
+            have already returned. Recycling sessions
+            are self-reported.
+
+        </p>
+
+    </form>
+
+</section>
+
+
+<!-- RECYCLING HISTORY -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Recycling History</h2>
+
+            <p>Keep track of your positive impact.</p>
+
+        </div>
+
+        <div class="level-badge">
+            {{ recycling_sessions|length }} sessions
+        </div>
+
+    </div>
+
+    {% if recycling_sessions %}
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date (UTC)</th>
+                        <th>Plastic</th>
+                        <th>Glass</th>
+                        <th>Metal</th>
+                        <th>Total</th>
+                        <th>Deposit</th>
+                        <th>XP earned</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in recycling_sessions %}
+
+                    <tr>
+
+                        <td>{{ item.created_at }}</td>
+
+                        <td>{{ item.plastic }}</td>
+
+                        <td>{{ item.glass }}</td>
+
+                        <td>{{ item.metal }}</td>
+
+                        <td>
+                            <strong>
+                                {{ item.total_packages }}
+                            </strong>
+                        </td>
+
+                        <td class="deposit-value">
+
+                            {{ "%.2f"|format(
+                                item.recovered_deposit
+                            ) }} RON
+
+                        </td>
+
+                        <td>
+                            <span class="xp-badge">
+                                +{{ item.xp_earned }} XP
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+
+            <h3>No recycling sessions yet</h3>
+
+            <p>
+                Your recycling history will appear
+                here after your first session.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/recycling.js') }}">
+</script>
+
+{% endblock %}

@@ -1,0 +1,412 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | Dashboard{% endblock %}
+
+{% block page_title %}Overview{% endblock %}
+
+{% block page_subtitle %}
+    Track your recycling journey
+{% endblock %}
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/recycling.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/analytics.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- WELCOME BANNER -->
+
+<section class="welcome-banner">
+
+    <div class="welcome-content">
+
+        <span class="welcome-label">
+            YOUR SUSTAINABLE JOURNEY
+        </span>
+
+        <h1>Welcome back, {{ user.username }}! 🌱</h1>
+
+        <p>
+            Every bottle counts. Let's make a positive
+            impact on the planet together.
+        </p>
+
+        <a href="{{ url_for('recycling') }}"
+           class="btn-white">
+
+            <i class="fa-solid fa-plus"></i>
+            Log Recycling
+
+        </a>
+
+    </div>
+
+    <div class="welcome-decoration">
+        <i class="fa-solid fa-recycle"></i>
+    </div>
+
+</section>
+
+
+<!-- STATISTICS -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+            <i class="fa-solid fa-recycle"></i>
+        </div>
+
+        <span class="stat-label">
+            Packages recycled
+        </span>
+
+        <h2>{{ user.total_recycled }}</h2>
+
+        <small>Lifetime total</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-wallet"></i>
+        </div>
+
+        <span class="stat-label">
+            Recovered deposits
+        </span>
+
+        <h2>
+            {{ "%.2f"|format(recovered_deposits) }} RON
+        </h2>
+
+        <small>Based on logged packages</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon orange">
+            <i class="fa-solid fa-bolt"></i>
+        </div>
+
+        <span class="stat-label">
+            Experience points
+        </span>
+
+        <h2>{{ user.xp }} XP</h2>
+
+        <small>Keep recycling to earn more</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon purple">
+            <i class="fa-solid fa-{{ level_info.current.icon }}"></i>
+        </div>
+
+        <span class="stat-label">
+            Current level
+        </span>
+
+        <h2>Level {{ level_info.current.level }}</h2>
+
+        <small>{{ level_info.current.name }}</small>
+
+    </article>
+
+</section>
+
+
+<!-- LEVEL PROGRESS -->
+
+<section class="dashboard-card level-card">
+
+    <div class="card-heading">
+
+        <div>
+            <h2>Level Progress</h2>
+            <p>Keep growing your positive impact.</p>
+        </div>
+
+        <div class="level-badge">
+            Level {{ level_info.current.level }}
+        </div>
+
+    </div>
+
+    <div class="level-information">
+
+        <div class="level-current">
+
+            <div class="level-icon">
+                <i class="fa-solid fa-{{ level_info.current.icon }}"></i>
+            </div>
+
+            <div>
+
+                <h3>{{ level_info.current.name }}</h3>
+
+                <p>{{ user.xp }} XP earned</p>
+
+            </div>
+
+        </div>
+
+        {% if level_info.next %}
+
+            <div class="next-level">
+
+                <small>Next level</small>
+
+                <strong>
+                    {{ level_info.next.name }}
+                </strong>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="progress-track"
+         role="progressbar"
+         aria-label="Level progress"
+         aria-valuenow="{{ level_info.progress }}"
+         aria-valuemin="0"
+         aria-valuemax="100">
+
+        <div class="progress-fill"
+             style="width: {{ level_info.progress }}%;">
+        </div>
+
+    </div>
+
+    <div class="progress-details">
+
+        {% if level_info.next %}
+
+            <span>
+                {{ level_info.xp_remaining }}
+                XP to the next level
+            </span>
+
+        {% else %}
+
+            <span>Maximum level reached!</span>
+
+        {% endif %}
+
+        <strong>{{ level_info.progress }}%</strong>
+
+    </div>
+
+</section>
+
+<!-- ANALYTICS -->
+
+{% include "analytics.html" %}
+
+<!-- QUICK ACTIONS -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+            <h2>Quick Actions</h2>
+            <p>What would you like to do today?</p>
+        </div>
+
+    </div>
+
+    <div class="quick-actions-grid">
+
+        <a href="{{ url_for('recycling_map') }}"
+           class="quick-action">
+
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+
+            <div>
+                <h3>Find a Station</h3>
+                <p>Explore SGR return points</p>
+            </div>
+
+            <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+        </a>
+
+        <a href="{{ url_for('friends') }}"
+           class="quick-action">
+
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <div>
+                <h3>Add Friends</h3>
+                <p>Grow your eco community</p>
+            </div>
+
+            <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+        </a>
+
+        <a href="{{ url_for('challenges') }}"
+           class="quick-action">
+
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <div>
+                <h3>Challenges</h3>
+                <p>Compete with your friends</p>
+            </div>
+
+            <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+        </a>
+
+        <a href="{{ url_for('achievements') }}"
+           class="quick-action">
+
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-medal"></i>
+            </div>
+
+            <div>
+                <h3>Achievements</h3>
+                <p>Discover your rewards</p>
+            </div>
+
+            <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT ACTIVITY -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Recent Activity</h2>
+
+            <p>Your latest recycling sessions.</p>
+
+        </div>
+
+        <a href="{{ url_for('recycling') }}"
+           class="text-link">
+
+            View all activity
+
+        </a>
+
+    </div>
+
+    {% if recent_sessions %}
+
+        <div class="activity-list">
+
+            {% for item in recent_sessions %}
+
+            <article class="activity-row">
+
+                <div class="activity-icon">
+                    <i class="fa-solid fa-recycle"></i>
+                </div>
+
+                <div class="activity-info">
+
+                    <h3>
+                        {{ item.total_packages }}
+                        packages recycled
+                    </h3>
+
+                    <p>
+
+                        {{ item.plastic }} plastic ·
+
+                        {{ item.glass }} glass ·
+
+                        {{ item.metal }} metal
+
+                    </p>
+
+                    <p>{{ item.created_at }} UTC</p>
+
+                </div>
+
+                <div class="activity-rewards">
+
+                    <strong>
+
+                        +{{ "%.2f"|format(
+                            item.recovered_deposit
+                        ) }} RON
+
+                    </strong>
+
+                    <small>
+                        +{{ item.xp_earned }} XP
+                    </small>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                <i class="fa-solid fa-recycle"></i>
+            </div>
+
+            <h3>No recycling sessions yet</h3>
+
+            <p>
+                Log your first recycling session
+                to start earning XP.
+            </p>
+
+            <a href="{{ url_for('recycling') }}"
+               class="btn-primary">
+
+                <i class="fa-solid fa-plus"></i>
+                Log your first session
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

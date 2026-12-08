@@ -1,0 +1,323 @@
+
+{% extends "dashboard_base.html" if session.get("user_id") else "base.html" %}
+
+{% block title %}EcoQuest | Recycling Map{% endblock %}
+
+{% block page_title %}Recycling Map{% endblock %}
+
+{% block page_subtitle %}
+    Discover recycling stations in Bucharest
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/map.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="map-page">
+
+    <!-- WELCOME BANNER -->
+
+    <section class="map-banner">
+
+        <div class="map-banner-content">
+
+            <span class="welcome-label">
+                EXPLORE YOUR CITY
+            </span>
+
+            <h1>Find your next recycling stop.</h1>
+
+            <p>
+                Discover bottle return points in Bucharest
+                and make every recycling trip count.
+            </p>
+
+            <div class="map-city">
+
+                <i class="fa-solid fa-location-dot"></i>
+                Bucharest, Romania
+
+            </div>
+
+        </div>
+
+        <div class="map-banner-decoration">
+
+            <i class="fa-solid fa-map-location-dot"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <section class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Find a Station</h2>
+
+                <p>Search and explore available locations.</p>
+
+            </div>
+
+        </div>
+
+        <div class="map-filters">
+
+            <div class="map-search">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="search"
+                       id="stationSearch"
+                       aria-label="Search stations"
+                       placeholder="Search name or address...">
+
+            </div>
+
+            <select id="sectorFilter"
+                    aria-label="Filter by sector">
+
+                <option value="all">All sectors</option>
+
+                {% for sector in range(1, 7) %}
+
+                    <option value="{{ sector }}">
+                        Sector {{ sector }}
+                    </option>
+
+                {% endfor %}
+
+                <option value="unknown">
+                    Sector unavailable
+                </option>
+
+            </select>
+
+            <button type="button"
+                    class="btn-primary"
+                    id="locationButton">
+
+                <i class="fa-solid fa-location-crosshairs"></i>
+
+                Use my location
+
+            </button>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="resetMapButton">
+
+                <i class="fa-solid fa-rotate-right"></i>
+
+                Reset
+
+            </button>
+
+        </div>
+
+        <p id="locationStatus"
+           class="location-status"
+           aria-live="polite">
+        </p>
+
+    </section>
+
+
+    <!-- MAP STATISTICS -->
+
+    <section class="map-stats">
+
+        <article class="stat-card">
+
+            <div class="stat-icon green">
+
+                <i class="fa-solid fa-location-dot"></i>
+
+            </div>
+
+            <span class="stat-label">Total Stations</span>
+
+            <h2>{{ stations|length }}</h2>
+
+            <small>Imported bottle return points</small>
+
+        </article>
+
+        <article class="stat-card">
+
+            <div class="stat-icon blue">
+
+                <i class="fa-solid fa-map"></i>
+
+            </div>
+
+            <span class="stat-label">City</span>
+
+            <h2>Bucharest</h2>
+
+            <small>Romania</small>
+
+        </article>
+
+        <article class="stat-card">
+
+            <div class="stat-icon orange">
+
+                <i class="fa-solid fa-route"></i>
+
+            </div>
+
+            <span class="stat-label">Nearest Station</span>
+
+            <h2 id="nearestDistance">—</h2>
+
+            <small>Among imported locations</small>
+
+        </article>
+
+    </section>
+
+
+    <!-- INTERACTIVE MAP AND STATION LIST -->
+
+    <section class="map-layout">
+
+        <article class="dashboard-card map-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h2>Interactive Map</h2>
+
+                    <p>Select a marker to explore a location.</p>
+
+                </div>
+
+            </div>
+
+            <div id="recyclingMap"></div>
+
+            <div class="map-legend">
+
+                <span>
+
+                    <i class="legend-marker station-marker"></i>
+
+                    Return point
+
+                </span>
+
+                <span>
+
+                    <i class="legend-marker user-marker"></i>
+
+                    Your location
+
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <!-- STATION LIST -->
+
+        <article class="dashboard-card station-list-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h2>Recycling Stations</h2>
+
+                    <p id="stationCount">
+                        {{ stations|length }} locations found
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div id="stationList" class="station-list"></div>
+
+            <noscript>
+                <p>Enable JavaScript to use the map.</p>
+            </noscript>
+
+        </article>
+
+    </section>
+
+
+    <!-- DATA INFORMATION -->
+
+    <section class="dashboard-card map-information">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+        </div>
+
+        <div>
+
+            <h3>About our station data</h3>
+
+            <p>
+                Locations are stored in our local database
+                using data from OpenStreetMap.
+                SGR participation, opening hours and machine
+                availability may require confirmation.
+                Distances are measured in a straight line.
+            </p>
+
+            <a href="https://www.openstreetmap.org/copyright"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="text-link">
+
+                OpenStreetMap contributors
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- STATION DATA FROM PYTHON -->
+
+<script id="stationData" type="application/json">
+    {{ stations|tojson }}
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script src="{{ url_for('static', filename='js/map.js') }}">
+</script>
+
+{% endblock %}

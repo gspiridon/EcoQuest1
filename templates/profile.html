@@ -1,0 +1,751 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | My Profile{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block page_subtitle %}
+    Your personal eco journey
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/profile.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+{% set p = profile_data %}
+
+
+<!-- PASSWORD FIELD MACRO -->
+
+{% macro password_field(name, field_id, label, autocomplete) %}
+
+<div class="profile-form-group">
+
+    <label for="{{ field_id }}">
+        {{ label }}
+    </label>
+
+    <div class="profile-password-field">
+
+        <input type="password"
+               id="{{ field_id }}"
+               name="{{ name }}"
+               autocomplete="{{ autocomplete }}"
+               placeholder="{{ label }}"
+               required>
+
+        <button type="button"
+                class="toggle-password"
+                data-target="{{ field_id }}"
+                aria-label="Show password"
+                aria-pressed="false">
+
+            <i class="fa-solid fa-eye"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
+{% endmacro %}
+
+
+<!-- PROFILE HERO -->
+
+<section class="profile-banner">
+
+    <div class="profile-banner-decoration">
+
+        <i class="fa-solid fa-leaf"></i>
+
+    </div>
+
+    <div class="profile-banner-content">
+
+        <div class="profile-avatar">
+
+            {{ p.username[0]|upper }}
+
+        </div>
+
+        <span class="profile-member-label">
+
+            ECOQUEST MEMBER
+
+        </span>
+
+        <h1>{{ p.username }}</h1>
+
+        <div class="profile-level-badge">
+
+            <i class="fa-solid fa-{{ p.level.icon }}"></i>
+
+            Level {{ p.level.level }} · {{ p.level.name }}
+
+        </div>
+
+        <p class="profile-member-since">
+
+            <i class="fa-solid fa-calendar-days"></i>
+
+            Member since
+            {{ p.created_at[:10] if p.created_at else "Unknown" }}
+
+        </p>
+
+    </div>
+
+
+    <!-- LEVEL PROGRESS -->
+
+    <div class="profile-level-progress">
+
+        <div class="profile-progress-heading">
+
+            <strong>
+
+                {% if p.next_threshold %}
+
+                    Progress to Level {{ p.level.level + 1 }}
+
+                {% else %}
+
+                    Maximum Level Reached
+
+                {% endif %}
+
+            </strong>
+
+            <span>
+
+                {{ p.xp }} XP
+
+                {% if p.next_threshold %}
+
+                    / {{ p.next_threshold }} XP
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+        <div class="profile-progress-track">
+
+            <div class="profile-progress-fill"
+                 style="width: {{ p.level_progress }}%;">
+
+            </div>
+
+        </div>
+
+        <p>
+
+            {% if p.next_threshold %}
+
+                {{ p.xp_remaining }} XP until your next level.
+
+            {% else %}
+
+                Congratulations! You are an EcoQuest champion.
+
+            {% endif %}
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- PERSONAL STATISTICS -->
+
+<section class="profile-stats">
+
+    <article class="stat-card">
+
+        <div class="stat-icon orange">
+
+            <i class="fa-solid fa-bolt"></i>
+
+        </div>
+
+        <span class="stat-label">Total Experience</span>
+
+        <h2>{{ p.xp }} XP</h2>
+
+        <small>Lifetime experience points</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-recycle"></i>
+
+        </div>
+
+        <span class="stat-label">Packages Recycled</span>
+
+        <h2>{{ p.total_recycled }}</h2>
+
+        <small>Your recycling contribution</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-wallet"></i>
+
+        </div>
+
+        <span class="stat-label">Recovered Deposits</span>
+
+        <h2>{{ "%.2f"|format(p.total_deposit) }} RON</h2>
+
+        <small>Based on your logged recycling</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+
+            <i class="fa-solid fa-user-group"></i>
+
+        </div>
+
+        <span class="stat-label">My Friends</span>
+
+        <h2>{{ p.friends_count }}</h2>
+
+        <small>Your eco community</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon purple">
+
+            <i class="fa-solid fa-trophy"></i>
+
+        </div>
+
+        <span class="stat-label">Challenges Won</span>
+
+        <h2>{{ p.challenges_won }}</h2>
+
+        <small>Out of {{ p.completed_challenges }} completed</small>
+
+    </article>
+
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+        </div>
+
+        <span class="stat-label">Recycling Sessions</span>
+
+        <h2>{{ p.total_sessions }}</h2>
+
+        <small>All recorded activities</small>
+
+    </article>
+
+</section>
+
+
+<!-- ENVIRONMENTAL IMPACT AND XP -->
+
+<section class="profile-summary-grid">
+
+
+    <!-- MATERIAL BREAKDOWN -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>My Environmental Impact</h2>
+
+                <p>Your contribution by material type.</p>
+
+            </div>
+
+            <div class="stat-icon green">
+
+                <i class="fa-solid fa-earth-europe"></i>
+
+            </div>
+
+        </div>
+
+
+        <div class="profile-materials">
+
+            {% for material in p.materials %}
+
+                <div class="profile-material">
+
+                    <div class="profile-material-heading">
+
+                        <div class="profile-material-icon
+                                    {{ material.key }}">
+
+                            <i class="fa-solid fa-{{ material.icon }}"></i>
+
+                        </div>
+
+                        <div class="profile-material-info">
+
+                            <strong>{{ material.name }}</strong>
+
+                            <small>{{ material.percent }}% of recycled packages</small>
+
+                        </div>
+
+                        <strong>{{ material.amount }}</strong>
+
+                    </div>
+
+                    <div class="profile-material-track">
+
+                        <div class="profile-material-fill
+                                    {{ material.key }}"
+
+                             style="width: {{ material.percent }}%;">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <a href="{{ url_for('recycling') }}"
+           class="btn-primary profile-full-button">
+
+            <i class="fa-solid fa-recycle"></i>
+
+            Log Recycling
+
+        </a>
+
+    </article>
+
+
+    <!-- EXPERIENCE BREAKDOWN -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Experience Breakdown</h2>
+
+                <p>Discover how you earned your XP.</p>
+
+            </div>
+
+            <div class="stat-icon orange">
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </div>
+
+        </div>
+
+
+        <div class="profile-xp-list">
+
+            <div class="profile-xp-row">
+
+                <div class="profile-material-icon plastic">
+
+                    <i class="fa-solid fa-recycle"></i>
+
+                </div>
+
+                <div class="profile-material-info">
+
+                    <strong>Recycling XP</strong>
+
+                    <small>Earned from recycling sessions</small>
+
+                </div>
+
+                <strong>{{ p.recycling_xp }} XP</strong>
+
+            </div>
+
+
+            <div class="profile-xp-row">
+
+                <div class="profile-material-icon metal">
+
+                    <i class="fa-solid fa-trophy"></i>
+
+                </div>
+
+                <div class="profile-material-info">
+
+                    <strong>Challenge Rewards</strong>
+
+                    <small>Bonus XP from completed challenges</small>
+
+                </div>
+
+                <strong>{{ p.challenge_bonus_xp }} XP</strong>
+
+            </div>
+
+
+            {% set other_xp = p.xp - p.recycling_xp - p.challenge_bonus_xp %}
+
+            {% if other_xp != 0 %}
+
+                <div class="profile-xp-row">
+
+                    <div class="profile-material-icon glass">
+
+                        <i class="fa-solid fa-star"></i>
+
+                    </div>
+
+                    <div class="profile-material-info">
+
+                        <strong>Other XP / Adjustments</strong>
+
+                        <small>Additional account XP</small>
+
+                    </div>
+
+                    <strong>{{ other_xp }} XP</strong>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="profile-xp-total">
+
+                <span>Total Experience</span>
+
+                <strong>{{ p.xp }} XP</strong>
+
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('achievements') }}"
+           class="btn-primary profile-full-button">
+
+            <i class="fa-solid fa-medal"></i>
+
+            View Achievements
+
+        </a>
+
+    </article>
+
+</section>
+
+
+<!-- ACCOUNT SETTINGS -->
+
+<section class="profile-settings-grid">
+
+
+    <!-- UPDATE ACCOUNT -->
+
+    <article class="dashboard-card"
+             id="accountSettings">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Account Information</h2>
+
+                <p>Manage your personal information.</p>
+
+            </div>
+
+            <div class="stat-icon blue">
+
+                <i class="fa-solid fa-user-gear"></i>
+
+            </div>
+
+        </div>
+
+
+        <form method="POST"
+              action="{{ url_for('profile_update') }}"
+              class="profile-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session['csrf_token'] }}">
+
+
+            <div class="profile-form-group">
+
+                <label for="profileUsername">
+                    Username
+                </label>
+
+                <input type="text"
+                       id="profileUsername"
+                       name="username"
+                       value="{{ p.username }}"
+                       minlength="3"
+                       maxlength="30"
+                       autocomplete="username"
+                       required>
+
+            </div>
+
+
+            <div class="profile-form-group">
+
+                <label for="profileEmail">
+                    Email address
+                </label>
+
+                <input type="email"
+                       id="profileEmail"
+                       name="email"
+                       value="{{ p.email }}"
+                       maxlength="254"
+                       autocomplete="email"
+                       required>
+
+            </div>
+
+
+            <div class="profile-form-group">
+
+                <label for="memberSince">
+                    Member since
+                </label>
+
+                <input type="text"
+                       id="memberSince"
+                       value="{{ p.created_at[:10] if p.created_at else 'Unknown' }}"
+                       readonly>
+
+            </div>
+
+
+            {{ password_field(
+                "current_password",
+                "accountCurrentPassword",
+                "Current password",
+                "current-password"
+            ) }}
+
+
+            <p class="profile-form-note">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                Confirm your current password to save
+                changes to your account.
+
+            </p>
+
+            <button type="submit"
+                    class="btn-primary profile-full-button">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </article>
+
+
+    <!-- CHANGE PASSWORD -->
+
+    <article class="dashboard-card"
+             id="passwordSettings">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Password & Security</h2>
+
+                <p>Keep your EcoQuest account secure.</p>
+
+            </div>
+
+            <div class="stat-icon green">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+            </div>
+
+        </div>
+
+
+        <form method="POST"
+              action="{{ url_for('profile_password') }}"
+              class="profile-form"
+              id="changePasswordForm">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session['csrf_token'] }}">
+
+
+            {{ password_field(
+                "current_password",
+                "securityCurrentPassword",
+                "Current password",
+                "current-password"
+            ) }}
+
+
+            {{ password_field(
+                "new_password",
+                "newPassword",
+                "New password",
+                "new-password"
+            ) }}
+
+
+            {{ password_field(
+                "confirm_password",
+                "confirmPassword",
+                "Confirm new password",
+                "new-password"
+            ) }}
+
+
+            <div class="password-requirements">
+
+                <strong>Password requirements</strong>
+
+                <span id="passwordLengthRule">
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Between 8 and 128 characters
+
+                </span>
+
+                <span id="passwordDifferentRule">
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Different from your current password
+
+                </span>
+
+                <span id="passwordMatchRule">
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Passwords must match
+
+                </span>
+
+            </div>
+
+
+            <p class="profile-form-note">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                You will need to log in again after
+                updating your password.
+
+            </p>
+
+
+            <button type="submit"
+                    class="btn-primary profile-full-button">
+
+                <i class="fa-solid fa-lock"></i>
+
+                Update Password
+
+            </button>
+
+        </form>
+
+    </article>
+
+</section>
+
+
+<!-- PRIVACY INFORMATION -->
+
+<section class="dashboard-card">
+
+    <div class="profile-privacy">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-user-shield"></i>
+
+        </div>
+
+        <div>
+
+            <h3>Your Privacy Matters</h3>
+
+            <p>
+
+                Your email address is not displayed on the
+                friends leaderboard. Your challenges and
+                leaderboard are limited to their respective
+                participants and accepted friends.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+
+{% endblock %}

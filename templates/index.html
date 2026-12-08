@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}EcoQuest | Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <span class="tag">
+        <i class="fa-solid fa-earth-europe"></i>
+        RECYCLE. EARN. REPEAT.
+    </span>
+
+    <h1>
+        Small actions.<br>
+        <span class="highlight">Big impact.</span>
+    </h1>
+
+    <p>
+        Turn your recycling habits into rewards.
+        Find SGR recycling stations, earn experience points,
+        unlock achievements and compete with your friends.
+    </p>
+
+    <div class="hero-buttons">
+
+        {% if session.get("user_id") %}
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn-primary">
+
+                Go to Dashboard
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('register') }}"
+               class="btn-primary">
+
+                Start Your Journey
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('recycling_map') }}"
+           class="btn-outline">
+
+            <i class="fa-solid fa-location-dot"></i>
+            Find a Station
+
+        </a>
+
+    </div>
+
+</section>
+
+<section class="features">
+
+    <h2>Make every bottle count.</h2>
+
+    <p class="section-description">
+        Recycling has never been more rewarding.
+    </p>
+
+    <div class="features-grid">
+
+        <article class="feature-card">
+
+            <div class="feature-icon">
+                <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+
+            <h3>Find Stations</h3>
+
+            <p>
+                Discover SGR return points near you
+                using our interactive map.
+            </p>
+
+        </article>
+
+        <article class="feature-card">
+
+            <div class="feature-icon">
+                <i class="fa-solid fa-recycle"></i>
+            </div>
+
+            <h3>Track Recycling</h3>
+
+            <p>
+                Record returned packaging and track
+                your recovered deposits.
+            </p>
+
+        </article>
+
+        <article class="feature-card">
+
+            <div class="feature-icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <h3>Earn Rewards</h3>
+
+            <p>
+                Gain experience points, unlock badges
+                and complete weekly challenges.
+            </p>
+
+        </article>
+
+        <article class="feature-card">
+
+            <div class="feature-icon">
+                <i class="fa-solid fa-user-group"></i>
+            </div>
+
+            <h3>Challenge Your Friends</h3>
+
+            <p>
+                Connect with friends, create recycling
+                challenges and climb the leaderboard together.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+{% endblock %}

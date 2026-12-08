@@ -1,0 +1,223 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}EcoQuest | Achievements{% endblock %}
+
+{% block page_title %}Achievements{% endblock %}
+
+{% block page_subtitle %}
+    Celebrate your recycling milestones
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/gamification.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ACHIEVEMENT OVERVIEW -->
+
+<section class="achievement-banner">
+
+    <div class="achievement-banner-content">
+
+        <span class="welcome-label">
+            YOUR ECO COLLECTION
+        </span>
+
+        <h1>Every achievement matters.</h1>
+
+        <p>
+            Unlock badges, reach new milestones
+            and celebrate your positive impact.
+        </p>
+
+        <div class="achievement-overview">
+
+            <div class="achievement-total">
+
+                <i class="fa-solid fa-trophy"></i>
+
+                <div>
+
+                    <h2>
+                        {{ achievement_data.unlocked_count }}
+                        /
+                        {{ achievement_data.total_count }}
+                    </h2>
+
+                    <span>Achievements unlocked</span>
+
+                </div>
+
+            </div>
+
+            <strong>
+                {{ achievement_data.overall_progress }}%
+            </strong>
+
+        </div>
+
+        <div class="achievement-overall-track">
+
+            <div class="achievement-overall-fill"
+                 style="width: {{ achievement_data.overall_progress }}%;">
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="achievement-decoration">
+
+        <i class="fa-solid fa-trophy"></i>
+
+    </div>
+
+</section>
+
+
+<!-- ACHIEVEMENT COLLECTION -->
+
+<section class="dashboard-card">
+
+    <div class="card-heading">
+
+        <div>
+
+            <h2>Your Collection</h2>
+
+            <p>
+                Complete recycling milestones to unlock
+                all your badges.
+            </p>
+
+        </div>
+
+        <div class="level-badge">
+
+            {{ achievement_data.total_count }}
+            badges
+
+        </div>
+
+    </div>
+
+    <div class="achievement-grid">
+
+        {% for item in achievement_data["items"] %}
+
+        <article class="achievement-card
+            {% if item.unlocked %}unlocked{% else %}locked{% endif %}">
+
+            <div class="achievement-card-top">
+
+                <div class="achievement-icon {{ item.color }}">
+
+                    <i class="fa-solid fa-{{ item.icon }}"></i>
+
+                </div>
+
+                {% if item.unlocked %}
+
+                    <span class="achievement-status unlocked-status">
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                        Unlocked
+
+                    </span>
+
+                {% else %}
+
+                    <span class="achievement-status locked-status">
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        Locked
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <h3>{{ item.name }}</h3>
+
+            <p>{{ item.description }}</p>
+
+            <div class="achievement-progress">
+
+                <div class="achievement-progress-label">
+
+                    <span>
+                        {{ item.current }} /
+                        {{ item.target }}
+                        {{ item.unit }}
+                    </span>
+
+                    <strong>{{ item.progress }}%</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div class="progress-fill"
+                         style="width: {{ item.progress }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- MOTIVATION CARD -->
+
+<section class="dashboard-card">
+
+    <div class="achievement-motivation">
+
+        <div class="achievement-motivation-icon">
+
+            <i class="fa-solid fa-seedling"></i>
+
+        </div>
+
+        <div>
+
+            <h3>Keep growing!</h3>
+
+            <p>
+                Every returned package brings you
+                closer to your next achievement.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('recycling') }}"
+           class="btn-primary">
+
+            <i class="fa-solid fa-plus"></i>
+
+            Log Recycling
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

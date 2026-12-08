@@ -1,0 +1,8 @@
+osm_id,name,address,sector,latitude,longitude,operator,opening_hours,source
+node/11641004875,Kaufland - SGR Return Point,"Strada Turnu Magurele 70-90, Bucharest",4,44.3751225,26.1157477,Kaufland,,OpenStreetMap
+way/1337757559,Kaufland - SGR Return Point,"Soseaua Colentina 6, Bucharest",2,44.454308850000004,26.1295784,Kaufland,,OpenStreetMap
+node/10753725160,Bottle Return Point,"Soseaua Straulesti 69F, Bucharest",1,44.4929881,26.0627451,,,OpenStreetMap
+node/10969574552,Bottle Return Point,"Soseaua Straulesti 68, Bucharest",1,44.4905109,26.0648964,,,OpenStreetMap
+node/13236285710,La Doi Pasi - Economu Cezarescu,"Strada Economu Cezarescu 42, Bucharest",6,44.440883,26.0556923,La Doi Pasi,,OpenStreetMap / EcoAtlas
+node/9990622878,Profi - Drajna,"Strada Drajna 3A, Bucharest",6,44.4410937,26.0541442,Profi,,OpenStreetMap / EcoAtlas
+node/8727848532,Profi - Splaiul Independentei,"Splaiul Independentei 313B, Bucharest",6,44.4419836,26.05174,Profi,,OpenStreetMap / EcoAtlas

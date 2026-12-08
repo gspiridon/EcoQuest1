@@ -1,0 +1,467 @@
+
+{% extends "dashboard_base.html" if session.get("user_id") else "base.html" %}
+
+{% block title %}EcoQuest | Recycling Map{% endblock %}
+
+{% block page_title %}Recycling Map{% endblock %}
+
+{% block page_subtitle %}
+    Find SGR return points near you
+{% endblock %}
+
+
+{% block head %}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/map.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="map-page">
+
+    <!-- HERO -->
+
+    <section class="map-banner">
+
+        <div>
+
+            <span class="map-eyebrow">
+                <i class="fa-solid fa-location-dot"></i>
+                BUCHAREST RECYCLING NETWORK
+            </span>
+
+            <h1>Recycle closer to home.</h1>
+
+            <p>
+                Discover SGR return points across Bucharest
+                and find the best location for your next
+                recycling session.
+            </p>
+
+        </div>
+
+        <i class="fa-solid fa-map-location-dot map-banner-icon"></i>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="map-stats">
+
+        <article class="map-stat">
+
+            <i class="fa-solid fa-location-dot"></i>
+
+            <span>RetuRO Points</span>
+
+            <strong id="totalPoints">0</strong>
+
+        </article>
+
+
+        <article class="map-stat">
+
+            <i class="fa-solid fa-recycle"></i>
+
+            <span>Automatic Points</span>
+
+            <strong id="automaticPoints">0</strong>
+
+        </article>
+
+
+        <article class="map-stat manual-stat">
+
+            <i class="fa-solid fa-store"></i>
+
+            <span>Manual Points</span>
+
+            <strong id="manualPoints">0</strong>
+
+        </article>
+
+
+        <article class="map-stat">
+
+            <i class="fa-solid fa-route"></i>
+
+            <span>Nearest Matching Point</span>
+
+            <strong id="nearestDistance">—</strong>
+
+        </article>
+
+    </section>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <section class="map-filter-card">
+
+        <div class="map-section-heading">
+
+            <h2>Find Recycling Points</h2>
+
+            <p>Choose your location and customize your search.</p>
+
+        </div>
+
+
+        <div class="map-location-actions">
+
+            <button type="button"
+                    id="locationButton"
+                    class="map-button primary">
+
+                <i class="fa-solid fa-location-crosshairs"></i>
+
+                Use My Location
+
+            </button>
+
+
+            <button type="button"
+                    id="pickLocationButton"
+                    class="map-button secondary"
+                    aria-pressed="false">
+
+                <i class="fa-solid fa-map-pin"></i>
+
+                Pick Location on Map
+
+            </button>
+
+
+            <button type="button"
+                    id="resetMapButton"
+                    class="map-button secondary">
+
+                <i class="fa-solid fa-rotate-right"></i>
+
+                Reset Map
+
+            </button>
+
+        </div>
+
+
+        <div id="locationStatus"
+             class="map-status"
+             role="status">
+
+            Use your current location or select a point
+            on the map to calculate nearby distances.
+
+        </div>
+
+
+        <div class="map-filter-grid">
+
+            <div class="map-field map-search-field">
+
+                <label for="stationSearch">
+                    Search recycling points
+                </label>
+
+                <div class="map-search-wrapper">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="search"
+                           id="stationSearch"
+                           placeholder="Store name or station address...">
+
+                </div>
+
+            </div>
+
+
+            <div class="map-field">
+
+                <label for="sectorFilter">Sector</label>
+
+                <select id="sectorFilter">
+
+                    <option value="all">All sectors</option>
+
+                    {% for sector in range(1, 7) %}
+
+                        <option value="{{ sector }}">
+                            Sector {{ sector }}
+                        </option>
+
+                    {% endfor %}
+
+                    <option value="unknown">
+                        Unknown sector
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="map-field">
+
+                <label for="returnTypeFilter">
+                    Return type
+                </label>
+
+                <select id="returnTypeFilter">
+
+                    <option value="confirmed">
+                        Automatic & Manual
+                    </option>
+
+                    <option value="RVM">
+                        Automatic (RVM)
+                    </option>
+
+                    <option value="MANUAL">
+                        Manual
+                    </option>
+
+                    <option value="UNKNOWN">
+                        Unconfirmed
+                    </option>
+
+                    <option value="all">
+                        All types
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="map-field">
+
+                <label for="radiusFilter">
+                    Search radius
+                </label>
+
+                <select id="radiusFilter" disabled>
+
+                    <option value="all">
+                        Any distance
+                    </option>
+
+                    <option value="0.5">500 m</option>
+
+                    <option value="1">1 km</option>
+
+                    <option value="2">2 km</option>
+
+                    <option value="5">5 km</option>
+
+                    <option value="10">10 km</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="map-field">
+
+                <label for="sortFilter">Sort by</label>
+
+                <select id="sortFilter">
+
+                    <option value="nearest">
+                        Nearest first
+                    </option>
+
+                    <option value="name">
+                        Name (A-Z)
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <p class="map-filter-note">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            Search radius becomes available after
+            selecting a reference location.
+
+        </p>
+
+    </section>
+
+
+    <!-- MAP AND RESULTS -->
+
+    <section class="map-layout">
+
+        <article class="map-card">
+
+            <div class="map-section-heading">
+
+                <h2>Recycling Points Map</h2>
+
+                <p>Zoom in or click a cluster to explore.</p>
+
+            </div>
+
+
+            <div id="recyclingMap"></div>
+
+
+            <div class="map-legend">
+
+                <span>
+
+                    <i class="legend-dot automatic"></i>
+
+                    Automatic
+
+                </span>
+
+
+                <span>
+
+                    <i class="legend-dot manual"></i>
+
+                    Manual
+
+                </span>
+
+
+                <span>
+
+                    <i class="legend-dot unknown"></i>
+
+                    Unconfirmed
+
+                </span>
+
+
+                <span>
+
+                    <i class="legend-dot reference"></i>
+
+                    Your selected location
+
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <article class="map-card station-list-card">
+
+            <div class="map-section-heading">
+
+                <h2>Recycling Points</h2>
+
+                <p id="stationCount"
+                   role="status">
+
+                    Loading points...
+
+                </p>
+
+            </div>
+
+
+            <div id="stationList"
+                 class="station-list"></div>
+
+
+            <button type="button"
+                    id="loadMoreButton"
+                    class="map-button secondary load-more"
+                    hidden>
+
+                Load More Points
+
+            </button>
+
+        </article>
+
+    </section>
+
+
+    <!-- SOURCE AND LIMITATIONS -->
+
+    <section class="map-data-note">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <div>
+
+            <h3>About Recycling Data</h3>
+
+            <p>
+
+                Recycling locations are based on locally
+                imported RetuRO and OpenStreetMap data.
+
+                Availability, opening hours and public
+                access may change. Check with the retailer
+                before visiting.
+
+            </p>
+
+            <p>
+
+                Distances are calculated in a straight line,
+                not along roads or pedestrian routes.
+
+                Unconfirmed return types are excluded
+                from the default view.
+
+            </p>
+
+            <a href="https://returosgr.ro/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                RetuRO Official Website
+
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script id="stationData" type="application/json">
+    {{ stations | tojson }}
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+
+{% endblock %}

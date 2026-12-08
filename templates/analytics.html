@@ -1,0 +1,280 @@
+
+<!-- ANALYTICS SECTION -->
+
+<section class="analytics-grid">
+
+    <!-- WEEKLY ACTIVITY -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Recycling Activity</h2>
+
+                <p>Last 7 days (UTC)</p>
+
+            </div>
+
+            <div class="stat-icon green">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+            </div>
+
+        </div>
+
+        <div class="weekly-total">
+
+            <h2>{{ analytics.weekly_total }}</h2>
+
+            <span>packages this week</span>
+
+        </div>
+
+        <div class="bar-chart">
+
+            {% for day in analytics.weekly_activity %}
+
+            <div class="chart-column">
+
+                <div class="chart-bar-area">
+
+                    <div class="chart-bar"
+                         style="height: {{ day.height }}%;"
+                         title="{{ day.date }}: {{ day.total }} packages">
+
+                        <span class="chart-bar-value">
+                            {{ day.total }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <span class="chart-day">
+                    {{ day.day }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+
+    <!-- MATERIAL DISTRIBUTION -->
+
+    <article class="dashboard-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h2>Material Distribution</h2>
+
+                <p>Lifetime recycling activity</p>
+
+            </div>
+
+            <div class="stat-icon blue">
+
+                <i class="fa-solid fa-chart-pie"></i>
+
+            </div>
+
+        </div>
+
+        <div class="material-distribution">
+
+            {% if analytics.total_packages > 0 %}
+
+            <div class="donut-chart"
+                 style="
+                    background: conic-gradient(
+                        #3b82f6
+                            0%
+                            {{ analytics.plastic_percent }}%,
+
+                        #16a34a
+                            {{ analytics.plastic_percent }}%
+                            {{ analytics.plastic_percent +
+                               analytics.glass_percent }}%,
+
+                        #f59e0b
+                            {{ analytics.plastic_percent +
+                               analytics.glass_percent }}%
+                            100%
+                    );
+                 ">
+
+                <div class="donut-center">
+
+                    <strong>
+                        {{ analytics.total_packages }}
+                    </strong>
+
+                    <span>Packages</span>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="donut-chart empty-donut">
+
+                <div class="donut-center">
+
+                    <strong>0</strong>
+
+                    <span>Packages</span>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="material-legend">
+
+                <div class="legend-item">
+
+                    <span class="legend-dot plastic-dot">
+                    </span>
+
+                    <div class="legend-info">
+
+                        <strong>Plastic</strong>
+
+                        <small>
+                            {{ analytics.plastic }} packages
+                        </small>
+
+                    </div>
+
+                    <strong>
+                        {{ analytics.plastic_percent }}%
+                    </strong>
+
+                </div>
+
+                <div class="legend-item">
+
+                    <span class="legend-dot glass-dot">
+                    </span>
+
+                    <div class="legend-info">
+
+                        <strong>Glass</strong>
+
+                        <small>
+                            {{ analytics.glass }} packages
+                        </small>
+
+                    </div>
+
+                    <strong>
+                        {{ analytics.glass_percent }}%
+                    </strong>
+
+                </div>
+
+                <div class="legend-item">
+
+                    <span class="legend-dot metal-dot">
+                    </span>
+
+                    <div class="legend-info">
+
+                        <strong>Metal</strong>
+
+                        <small>
+                            {{ analytics.metal }} packages
+                        </small>
+
+                    </div>
+
+                    <strong>
+                        {{ analytics.metal_percent }}%
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- ADDITIONAL STATISTICS -->
+
+<section class="extra-stats-grid">
+
+    <article class="stat-card">
+
+        <div class="stat-icon green">
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Total Sessions
+        </span>
+
+        <h2>{{ analytics.session_count }}</h2>
+
+        <small>Lifetime recycling sessions</small>
+
+    </article>
+
+    <article class="stat-card">
+
+        <div class="stat-icon blue">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Average Packages
+        </span>
+
+        <h2>{{ analytics.average_packages }}</h2>
+
+        <small>Packages per session</small>
+
+    </article>
+
+    <a href="{{ url_for('achievements') }}"
+       class="stat-card achievement-stat-card">
+
+        <div class="stat-icon orange">
+
+            <i class="fa-solid fa-medal"></i>
+
+        </div>
+
+        <span class="stat-label">
+            Achievements
+        </span>
+
+        <h2>
+            {{ achievement_data.unlocked_count }}
+            /
+            {{ achievement_data.total_count }}
+        </h2>
+
+        <small>Explore your badge collection →</small>
+
+    </a>
+
+</section>
