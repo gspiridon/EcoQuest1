@@ -53,6 +53,8 @@ from database import get_db_connection, init_db
 from functools import wraps
 from gamification import get_user_achievements
 from analytics import get_user_analytics
+from models import RecyclingSession
+from web_scraper import get_saved_articles
 
 from stations import (
     init_stations_table,
@@ -414,7 +416,10 @@ def dashboard():
     )
 
 
+
+# ==========================================
 # RECYCLING
+# ==========================================
 
 @app.route("/recycling", methods=["GET", "POST"])
 @login_required
@@ -438,6 +443,10 @@ def recycling():
 
     if request.method == "POST":
 
+        # ==========================================
+        # READ FORM DATA
+        # ==========================================
+
         try:
 
             plastic = int(
@@ -452,7 +461,7 @@ def recycling():
                 request.form.get("metal", "")
             )
 
-        except ValueError:
+        except (ValueError, TypeError):
 
             conn.close()
 
@@ -463,48 +472,51 @@ def recycling():
 
             return redirect(url_for("recycling"))
 
-        if plastic < 0 or glass < 0 or metal < 0:
+
+        # ==========================================
+        # CREATE RECYCLING SESSION OBJECT (OOP)
+        # ==========================================
+
+        try:
+
+            recycling_session = RecyclingSession(
+                plastic,
+                glass,
+                metal
+            )
+
+        except ValueError as error:
 
             conn.close()
 
             flash(
-                "Package quantities cannot be negative.",
+                str(error),
                 "error"
             )
 
             return redirect(url_for("recycling"))
 
-        total_packages = plastic + glass + metal
 
-        if total_packages == 0:
+        # ==========================================
+        # CALCULATE RECYCLING REWARDS USING OOP
+        # ==========================================
 
-            conn.close()
-
-            flash(
-                "Please enter at least one package.",
-                "error"
-            )
-
-            return redirect(url_for("recycling"))
-
-        if total_packages > MAX_PACKAGES_PER_SESSION:
-
-            conn.close()
-
-            flash(
-                "Maximum 1000 packages per session.",
-                "error"
-            )
-
-            return redirect(url_for("recycling"))
+        total_packages = (
+            recycling_session.total_packages
+        )
 
         recovered_deposit = (
-            total_packages * DEPOSIT_PER_PACKAGE
+            recycling_session.calculate_deposit()
         )
 
         xp_earned = (
-            total_packages * XP_PER_PACKAGE
+            recycling_session.calculate_xp()
         )
+
+
+        # ==========================================
+        # DATABASE TRANSACTION
+        # ==========================================
 
         try:
 
@@ -516,6 +528,7 @@ def recycling():
                 SELECT xp FROM users
                 WHERE id = ?
             """, (user_id,)).fetchone()
+
 
             # Save recycling session
 
@@ -533,15 +546,16 @@ def recycling():
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """, (
                 user_id,
-                plastic,
-                glass,
-                metal,
+                recycling_session.plastic,
+                recycling_session.glass,
+                recycling_session.metal,
                 total_packages,
                 recovered_deposit,
                 xp_earned
             ))
 
             session_id = cursor.lastrowid
+
 
             # Update user statistics
 
@@ -560,6 +574,7 @@ def recycling():
                 user_id
             ))
 
+
             # Update active challenges
 
             update_challenge_progress(
@@ -567,6 +582,7 @@ def recycling():
                 user_id,
                 session_id
             )
+
 
             # Get updated XP, including challenge rewards
 
@@ -596,6 +612,8 @@ def recycling():
 
         else:
 
+            # Check previous and current level
+
             old_level = get_level_info(
                 previous_user["xp"]
             )["current"]
@@ -603,6 +621,9 @@ def recycling():
             new_level = get_level_info(
                 updated_user["xp"]
             )["current"]
+
+
+            # Recycling success message
 
             flash(
                 f"Session saved! "
@@ -612,6 +633,9 @@ def recycling():
                 "success"
             )
 
+
+            # Challenge reward notification
+
             if bonus_xp > 0:
 
                 flash(
@@ -619,6 +643,9 @@ def recycling():
                     f"You earned an extra {bonus_xp} XP.",
                     "success"
                 )
+
+
+            # Level up notification
 
             if new_level["level"] > old_level["level"]:
 
@@ -633,6 +660,11 @@ def recycling():
             conn.close()
 
         return redirect(url_for("recycling"))
+
+
+    # ==========================================
+    # GET RECYCLING HISTORY
+    # ==========================================
 
     recycling_sessions = conn.execute("""
         SELECT * FROM recycling_sessions
@@ -1284,6 +1316,39 @@ def profile_password():
     return redirect(
         url_for("profile") + "#passwordSettings"
     )
+    
+
+# ==========================================
+# RECYCLING GUIDE
+# ==========================================
+
+@app.route("/recycling-guide")
+@login_required
+def recycling_guide():
+
+    data = get_saved_articles()
+
+    articles = data.get("articles", [])
+
+    updated_at = data.get("updated_at")
+
+    total_sections = sum(
+        len(article.get("sections", []))
+        for article in articles
+    )
+
+    return render_template(
+        "recycling_guide.html",
+
+        articles=articles,
+
+        updated_at=updated_at,
+
+        total_articles=len(articles),
+
+        total_sections=total_sections
+    )
+
 
 if __name__ == "__main__":
 

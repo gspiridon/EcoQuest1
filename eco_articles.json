@@ -1,0 +1,158 @@
+{
+    "updated_at": "2026-12-09 22:43 UTC",
+    "articles": [
+        {
+            "title": "Recycling",
+            "category": "General Recycling",
+            "icon": "recycle",
+            "url": "https://en.wikipedia.org/wiki/Recycling",
+            "sections": [
+                {
+                    "title": "History",
+                    "url": "https://en.wikipedia.org/wiki/Recycling#History"
+                },
+                {
+                    "title": "Health and environmental impact",
+                    "url": "https://en.wikipedia.org/wiki/Recycling#Health_and_environmental_impact"
+                },
+                {
+                    "title": "Legislation",
+                    "url": "https://en.wikipedia.org/wiki/Recycling#Legislation"
+                },
+                {
+                    "title": "Types of recycling",
+                    "url": "https://en.wikipedia.org/wiki/Recycling#Types_of_recycling"
+                },
+                {
+                    "title": "Recyclates",
+                    "url": "https://en.wikipedia.org/wiki/Recycling#Recyclates"
+                }
+            ],
+            "source": "Wikipedia contributors"
+        },
+        {
+            "title": "Plastic recycling",
+            "category": "Plastic",
+            "icon": "bottle-water",
+            "url": "https://en.wikipedia.org/wiki/Plastic_recycling",
+            "sections": [
+                {
+                    "title": "History",
+                    "url": "https://en.wikipedia.org/wiki/Plastic_recycling#History"
+                },
+                {
+                    "title": "Production and recycling rates",
+                    "url": "https://en.wikipedia.org/wiki/Plastic_recycling#Production_and_recycling_rates"
+                },
+                {
+                    "title": "Identification codes",
+                    "url": "https://en.wikipedia.org/wiki/Plastic_recycling#Identification_codes"
+                },
+                {
+                    "title": "Waste composition",
+                    "url": "https://en.wikipedia.org/wiki/Plastic_recycling#Waste_composition"
+                },
+                {
+                    "title": "Collecting and sorting",
+                    "url": "https://en.wikipedia.org/wiki/Plastic_recycling#Collecting_and_sorting"
+                }
+            ],
+            "source": "Wikipedia contributors"
+        },
+        {
+            "title": "Glass recycling",
+            "category": "Glass",
+            "icon": "wine-bottle",
+            "url": "https://en.wikipedia.org/wiki/Glass_recycling",
+            "sections": [
+                {
+                    "title": "Processing of external cullet",
+                    "url": "https://en.wikipedia.org/wiki/Glass_recycling#Processing_of_external_cullet"
+                },
+                {
+                    "title": "Recycling into glass containers",
+                    "url": "https://en.wikipedia.org/wiki/Glass_recycling#Recycling_into_glass_containers"
+                },
+                {
+                    "title": "Other products",
+                    "url": "https://en.wikipedia.org/wiki/Glass_recycling#Other_products"
+                },
+                {
+                    "title": "Challenges",
+                    "url": "https://en.wikipedia.org/wiki/Glass_recycling#Challenges"
+                },
+                {
+                    "title": "By country",
+                    "url": "https://en.wikipedia.org/wiki/Glass_recycling#By_country"
+                }
+            ],
+            "source": "Wikipedia contributors"
+        },
+        {
+            "title": "Aluminium recycling",
+            "category": "Metal",
+            "icon": "cubes",
+            "url": "https://en.wikipedia.org/wiki/Aluminium_recycling",
+            "sections": [
+                {
+                    "title": "Recycling process",
+                    "url": "https://en.wikipedia.org/wiki/Aluminium_recycling#Recycling_process"
+                },
+                {
+                    "title": "History",
+                    "url": "https://en.wikipedia.org/wiki/Aluminium_recycling#History"
+                },
+                {
+                    "title": "Advantages",
+                    "url": "https://en.wikipedia.org/wiki/Aluminium_recycling#Advantages"
+                },
+                {
+                    "title": "Impact",
+                    "url": "https://en.wikipedia.org/wiki/Aluminium_recycling#Impact"
+                },
+                {
+                    "title": "Recycling rates",
+                    "url": "https://en.wikipedia.org/wiki/Aluminium_recycling#Recycling_rates"
+                }
+            ],
+            "source": "Wikipedia contributors"
+        },
+        {
+            "title": "Circular economy",
+            "category": "Sustainability",
+            "icon": "arrows-rotate",
+            "url": "https://en.wikipedia.org/wiki/Circular_economy",
+            "sections": [
+                {
+                    "title": "Circular business models",
+                    "url": "https://en.wikipedia.org/wiki/Circular_economy#Circular_business_models"
+                },
+                {
+                    "title": "Definition",
+                    "url": "https://en.wikipedia.org/wiki/Circular_economy#Definition"
+                },
+                {
+                    "title": "History and aims",
+                    "url": "https://en.wikipedia.org/wiki/Circular_economy#History_and_aims"
+                },
+                {
+                    "title": "Sustainability",
+                    "url": "https://en.wikipedia.org/wiki/Circular_economy#Sustainability"
+                },
+                {
+                    "title": "Towards the circular economy",
+                    "url": "https://en.wikipedia.org/wiki/Circular_economy#Towards_the_circular_economy"
+                }
+            ],
+            "source": "Wikipedia contributors"
+        },
+        {
+            "title": "Deposit-refund system",
+            "category": "Deposit Return Systems",
+            "icon": "coins",
+            "url": "https://en.wikipedia.org/wiki/Deposit-refund_system",
+            "sections": [],
+            "source": "Wikipedia contributors"
+        }
+    ]
+}

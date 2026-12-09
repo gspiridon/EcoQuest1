@@ -1,6 +1,5 @@
-
 from database import get_db_connection
-
+from models import create_recycling_point
 
 def init_stations_table():
 
@@ -49,6 +48,7 @@ def init_stations_table():
         conn.close()
 
 
+
 def get_recycling_points():
 
     conn = get_db_connection()
@@ -56,12 +56,40 @@ def get_recycling_points():
     try:
 
         rows = conn.execute("""
-            SELECT *
+            SELECT
+
+                id,
+                osm_id,
+                name,
+                address,
+                sector,
+                latitude,
+                longitude,
+                operator,
+                opening_hours,
+                return_type,
+                source,
+                updated_at
+
             FROM recycling_points
+
             ORDER BY name, address
         """).fetchall()
 
-        return [dict(row) for row in rows]
+
+        points = []
+
+        for row in rows:
+
+            point = create_recycling_point(
+                dict(row)
+            )
+
+            points.append(
+                point.to_dict()
+            )
+
+        return points
 
     finally:
 

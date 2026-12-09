@@ -63,6 +63,15 @@
 
                 </a>
 
+                <a href="{{ url_for('recycling_guide') }}"
+                    class="sidebar-link {% if request.endpoint == 'recycling_guide' %}active{% endif %}">
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    <span>Recycling Guide</span>
+
+                </a>
+
                 <a href="{{ url_for('friends') }}"
                    class="sidebar-link {% if request.endpoint == 'friends' %}active{% endif %}">
 

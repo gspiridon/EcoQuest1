@@ -305,6 +305,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // RETURN TYPE INFORMATION
     // ==========================================
 
+    
     function getReturnType(station) {
 
         if (station.return_type === "RVM") {
@@ -313,7 +314,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 key: "RVM",
 
-                label: "Automatic (RVM)",
+                label: station.return_label || "Automatic (RVM)",
 
                 className: "automatic",
 
@@ -330,7 +331,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 key: "MANUAL",
 
-                label: "Manual Return",
+                label: station.return_label || "Manual Return",
 
                 className: "manual",
 
@@ -345,7 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             key: "UNKNOWN",
 
-            label: "Unconfirmed Type",
+            label: station.return_label || "Unconfirmed Type",
 
             className: "unknown",
 
