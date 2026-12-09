@@ -1,7 +1,5 @@
-
 from database import get_db_connection
 from datetime import datetime, timedelta, timezone
-
 
 # LEADERBOARD OPTIONS
 
@@ -22,7 +20,6 @@ LEADERBOARD_METRICS = {
         "icon": "trophy"
     }
 }
-
 
 # GET FRIENDS LEADERBOARD
 
@@ -203,7 +200,6 @@ def get_leaderboard(
 
         conn.close()
 
-
     # PREPARE LEADERBOARD DATA
 
     entries = []
@@ -245,7 +241,6 @@ def get_leaderboard(
 
         entries.append(person)
 
-
     # SORT LEADERBOARD
 
     entries.sort(
@@ -255,7 +250,6 @@ def get_leaderboard(
             person["id"]
         )
     )
-
 
     # ASSIGN POSITIONS
 
@@ -271,7 +265,6 @@ def get_leaderboard(
         ),
         None
     )
-
 
     # COMMUNITY STATISTICS
 

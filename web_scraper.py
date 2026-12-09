@@ -12,11 +12,6 @@ import requests
 
 from bs4 import BeautifulSoup
 
-
-# ==========================================
-# CONFIGURATION
-# ==========================================
-
 BASE_DIR = Path(__file__).resolve().parent
 
 DATA_FILE = BASE_DIR / "eco_articles.json"
@@ -64,11 +59,6 @@ ARTICLES = [
     }
 
 ]
-
-
-# ==========================================
-# HTML PARSING
-# ==========================================
 
 def parse_article(html, article):
 
@@ -194,10 +184,7 @@ def parse_article(html, article):
 
     }
 
-
-# ==========================================
 # DOWNLOAD AND SCRAPE ARTICLE
-# ==========================================
 
 def scrape_article(article, http_session):
 
@@ -226,10 +213,7 @@ def scrape_article(article, http_session):
         article
     )
 
-
-# ==========================================
 # LOAD SAVED ARTICLES
-# ==========================================
 
 def get_saved_articles():
 
@@ -262,10 +246,7 @@ def get_saved_articles():
 
         }
 
-
-# ==========================================
 # SAVE RESULTS
-# ==========================================
 
 def save_articles(articles):
 
@@ -299,10 +280,7 @@ def save_articles(articles):
 
     temporary_file.replace(DATA_FILE)
 
-
-# ==========================================
 # SCRAPING WORKFLOW
-# ==========================================
 
 def update_articles():
 
@@ -329,9 +307,6 @@ def update_articles():
             "Accept": "text/html"
 
         })
-
-
-        # Check robots.txt before scraping
 
         robots_response = http_session.get(
 
@@ -417,9 +392,6 @@ def update_articles():
                     )
                 )
 
-
-    # Preserve the old cache if the update is incomplete
-
     if len(articles) != len(ARTICLES):
 
         print()
@@ -440,10 +412,7 @@ def update_articles():
 
     return True
 
-
-# ==========================================
 # MAIN
-# ==========================================
 
 if __name__ == "__main__":
 

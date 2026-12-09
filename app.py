@@ -415,11 +415,7 @@ def dashboard():
         achievement_data=achievement_data
     )
 
-
-
-# ==========================================
 # RECYCLING
-# ==========================================
 
 @app.route("/recycling", methods=["GET", "POST"])
 @login_required
@@ -443,9 +439,7 @@ def recycling():
 
     if request.method == "POST":
 
-        # ==========================================
         # READ FORM DATA
-        # ==========================================
 
         try:
 
@@ -472,11 +466,7 @@ def recycling():
 
             return redirect(url_for("recycling"))
 
-
-        # ==========================================
         # CREATE RECYCLING SESSION OBJECT (OOP)
-        # ==========================================
-
         try:
 
             recycling_session = RecyclingSession(
@@ -496,10 +486,7 @@ def recycling():
 
             return redirect(url_for("recycling"))
 
-
-        # ==========================================
         # CALCULATE RECYCLING REWARDS USING OOP
-        # ==========================================
 
         total_packages = (
             recycling_session.total_packages
@@ -513,22 +500,15 @@ def recycling():
             recycling_session.calculate_xp()
         )
 
-
-        # ==========================================
         # DATABASE TRANSACTION
-        # ==========================================
 
         try:
-
-            # Start atomic database transaction
-
             conn.execute("BEGIN IMMEDIATE")
 
             previous_user = conn.execute("""
                 SELECT xp FROM users
                 WHERE id = ?
             """, (user_id,)).fetchone()
-
 
             # Save recycling session
 
@@ -1317,10 +1297,7 @@ def profile_password():
         url_for("profile") + "#passwordSettings"
     )
     
-
-# ==========================================
 # RECYCLING GUIDE
-# ==========================================
 
 @app.route("/recycling-guide")
 @login_required

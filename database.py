@@ -1,9 +1,7 @@
-
 import sqlite3
 from pathlib import Path
 
 DATABASE = Path(__file__).parent / "ecoquest.db"
-
 
 def get_db_connection():
     conn = sqlite3.connect(DATABASE)

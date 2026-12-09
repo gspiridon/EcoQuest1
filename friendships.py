@@ -1,6 +1,4 @@
-
 from database import get_db_connection
-
 
 # INITIALIZE FRIENDSHIPS TABLE
 
@@ -135,7 +133,6 @@ def search_users(user_id, search_term):
 
         conn.close()
 
-
 # GET FRIENDS
 
 def get_friends(user_id):
@@ -187,7 +184,6 @@ def get_friends(user_id):
 
         conn.close()
 
-
 # GET INCOMING REQUESTS
 
 def get_incoming_requests(user_id):
@@ -223,7 +219,6 @@ def get_incoming_requests(user_id):
     finally:
 
         conn.close()
-
 
 # GET OUTGOING REQUESTS
 
@@ -261,7 +256,6 @@ def get_outgoing_requests(user_id):
 
         conn.close()
 
-
 # SEND FRIEND REQUEST
 
 def send_friend_request(user_id, receiver_id):
@@ -273,8 +267,6 @@ def send_friend_request(user_id, receiver_id):
     conn = get_db_connection()
 
     try:
-
-        # Prevent concurrent duplicate requests
 
         conn.execute("BEGIN IMMEDIATE")
 
@@ -349,7 +341,6 @@ def send_friend_request(user_id, receiver_id):
 
         conn.close()
 
-
 # ACCEPT FRIEND REQUEST
 
 def accept_friend_request(user_id, friendship_id):
@@ -387,7 +378,6 @@ def accept_friend_request(user_id, friendship_id):
 
         conn.close()
 
-
 # DECLINE FRIEND REQUEST
 
 def decline_friend_request(user_id, friendship_id):
@@ -421,7 +411,6 @@ def decline_friend_request(user_id, friendship_id):
 
         conn.close()
 
-
 # CANCEL OUTGOING REQUEST
 
 def cancel_friend_request(user_id, friendship_id):
@@ -454,7 +443,6 @@ def cancel_friend_request(user_id, friendship_id):
     finally:
 
         conn.close()
-
 
 # REMOVE FRIEND
 
@@ -492,9 +480,6 @@ def remove_friend(user_id, friendship_id):
     finally:
 
         conn.close()
-
-
-# RUN TABLE INITIALIZATION
 
 if __name__ == "__main__":
 

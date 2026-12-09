@@ -1,4 +1,3 @@
-
 import csv
 import json
 
@@ -10,7 +9,6 @@ from stations import init_stations_table
 
 
 CSV_FILE = Path(__file__).parent / "stations_bucharest.csv"
-
 
 # KNOWN RECYCLING LOCATIONS
 
@@ -57,7 +55,6 @@ FIELDS = [
     "opening_hours",
     "source"
 ]
-
 
 # DOWNLOAD COORDINATES
 
@@ -129,7 +126,6 @@ def get_coordinates(osm_id):
 
     raise ValueError("Coordinates unavailable.")
 
-
 # GENERATE LOCAL CSV FILE
 
 def create_csv():
@@ -185,7 +181,6 @@ def create_csv():
     print(f"CSV file created with {len(rows)} stations.")
 
     return True
-
 
 # IMPORT LOCAL CSV INTO SQLITE
 

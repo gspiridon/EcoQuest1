@@ -1,8 +1,4 @@
-
 from database import get_db_connection
-
-
-# CHALLENGE TYPES
 
 CHALLENGE_TYPES = {
     "race": {
@@ -21,7 +17,6 @@ CHALLENGE_TYPES = {
         "icon": "people-group"
     }
 }
-
 
 # DATABASE INITIALIZATION
 
@@ -118,7 +113,6 @@ def init_challenges_tables():
     finally:
 
         conn.close()
-
 
 # CREATE CHALLENGE
 
@@ -270,7 +264,6 @@ def create_challenge(
 
         conn.close()
 
-
 # ACCEPT OR DECLINE INVITATION
 
 def respond_to_challenge(
@@ -400,7 +393,6 @@ def respond_to_challenge(
 
         conn.close()
 
-
 # CANCEL A PENDING CHALLENGE
 
 def cancel_challenge(user_id, challenge_id):
@@ -437,7 +429,6 @@ def cancel_challenge(user_id, challenge_id):
     finally:
 
         conn.close()
-
 
 # COMPLETE CHALLENGE AND AWARD XP
 
@@ -506,7 +497,6 @@ def complete_challenge(
                 winner_id
             ))
 
-
 # FINALIZE EXPIRED CHALLENGES
 
 def finalize_expired_challenges(conn):
@@ -526,8 +516,6 @@ def finalize_expired_challenges(conn):
         challenge_id = challenge["id"]
 
         winner_ids = []
-
-        # Marathon winners are determined at the deadline
 
         if challenge["challenge_type"] == "marathon":
 
@@ -557,15 +545,11 @@ def finalize_expired_challenges(conn):
                         if person["progress"] == best_progress
                     ]
 
-        # Race and team challenges that expire
-        # without reaching their target have no winners
-
         complete_challenge(
             conn,
             challenge_id,
             winner_ids
         )
-
 
 # REFRESH EXPIRED CHALLENGES
 
@@ -590,7 +574,6 @@ def refresh_challenges():
     finally:
 
         conn.close()
-
 
 # UPDATE PROGRESS AFTER RECYCLING
 
@@ -714,10 +697,7 @@ def update_challenge_progress(
                     winner_ids
                 )
 
-        # Marathon results are calculated at deadline
-
     finalize_expired_challenges(conn)
-
 
 # GET USER CHALLENGES
 

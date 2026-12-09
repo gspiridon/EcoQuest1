@@ -18,10 +18,7 @@ from stations import (
 )
 from sector_detector import get_sector
 
-
-# ==========================================
 # CONFIGURATION
-# ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -54,10 +51,7 @@ FIELDS = [
     "source"
 ]
 
-
-# ==========================================
 # HELPER FUNCTIONS
-# ==========================================
 
 def normalize(text):
 
@@ -97,11 +91,6 @@ def as_text(value):
         return str(value).strip()
 
     return ""
-
-
-# ==========================================
-# DOWNLOAD RETURO DATA
-# ==========================================
 
 def download_data(refresh=False):
 
@@ -151,10 +140,7 @@ def download_data(refresh=False):
 
     return data
 
-
-# ==========================================
 # EXTRACT RECORDS
-# ==========================================
 
 def extract_records(data):
 
@@ -184,10 +170,7 @@ def extract_records(data):
         "Unknown RetuRO response structure."
     )
 
-
-# ==========================================
 # EXTRACT COORDINATES
-# ==========================================
 
 def extract_coordinates(item):
 
@@ -204,8 +187,6 @@ def extract_coordinates(item):
         "lon",
         "long"
     )
-
-    # Try nested coordinates
 
     if latitude is None or longitude is None:
 
@@ -259,9 +240,7 @@ def extract_coordinates(item):
 
     return latitude, longitude
 
-# ==========================================
 # CHECK BUCHAREST LOCATION
-# ==========================================
 
 def is_bucharest(item, address):
 
@@ -287,8 +266,6 @@ def is_bucharest(item, address):
 
     address_normalized = normalize(address)
 
-    # Exclude Ilfov explicitly
-
     if "ilfov" in county_normalized:
 
         return False
@@ -296,8 +273,6 @@ def is_bucharest(item, address):
     if "ilfov" in address_normalized:
 
         return False
-
-    # Check explicitly identified Bucharest locations
 
     for value in [
         city_normalized,
@@ -327,11 +302,6 @@ def is_bucharest(item, address):
         return True
 
     return False
-
-
-# ==========================================
-# CONVERT RETURO RECORDS
-# ==========================================
 
 def prepare_stations(records):
 
@@ -452,9 +422,6 @@ def prepare_stations(records):
 
             continue
 
-        # Reuse the existing osm_id column
-        # with a RetuRO-specific identifier.
-
         station_id = f"returo/{original_id}"
 
         location_key = (
@@ -515,11 +482,6 @@ def prepare_stations(records):
 
     return stations
 
-
-# ==========================================
-# SAVE CSV
-# ==========================================
-
 def save_csv(stations):
 
     temporary_file = CSV_FILE.with_suffix(".tmp")
@@ -543,11 +505,7 @@ def save_csv(stations):
 
     print(f"CSV saved: {CSV_FILE.name}")
 
-
-# ==========================================
 # IMPORT INTO SQLITE
-# ==========================================
-
 
 def import_into_database(stations):
 
@@ -644,10 +602,7 @@ def import_into_database(stations):
 
         conn.close()
 
-
-# ==========================================
 # PRINT STATISTICS
-# ==========================================
 
 def print_statistics(stations):
 
@@ -695,14 +650,6 @@ def print_statistics(stations):
         print(f"{key}: {count}")
 
     print("=" * 50)
-
-
-
-
-
-# ==========================================
-# MAIN
-# ==========================================
 
 def main():
 

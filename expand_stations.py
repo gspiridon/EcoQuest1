@@ -1,4 +1,3 @@
-
 import csv
 
 from import_stations import (
@@ -7,7 +6,6 @@ from import_stations import (
     get_coordinates,
     import_stations
 )
-
 
 NEW_STATIONS = [
     {
@@ -32,7 +30,6 @@ NEW_STATIONS = [
         "operator": "Profi"
     }
 ]
-
 
 def expand_stations():
 
@@ -129,7 +126,6 @@ def expand_stations():
     if existing_rows:
 
         import_stations()
-
 
 if __name__ == "__main__":
 

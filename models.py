@@ -1,10 +1,4 @@
-
 from abc import ABC, abstractmethod
-
-
-# ==========================================
-# RECYCLING SESSION CLASS
-# ==========================================
 
 class RecyclingSession:
 
@@ -110,10 +104,7 @@ class RecyclingSession:
             "recovered_deposit": self.calculate_deposit()
         }
 
-
-# ==========================================
 # ABSTRACT RECYCLING POINT CLASS
-# ==========================================
 
 class RecyclingPoint(ABC):
 
@@ -154,10 +145,7 @@ class RecyclingPoint(ABC):
 
         return data
 
-
-# ==========================================
 # AUTOMATIC RECYCLING POINT
-# ==========================================
 
 class AutomaticPoint(RecyclingPoint):
 
@@ -165,10 +153,7 @@ class AutomaticPoint(RecyclingPoint):
 
         return "Automatic (RVM)"
 
-
-# ==========================================
 # MANUAL RECYCLING POINT
-# ==========================================
 
 class ManualPoint(RecyclingPoint):
 
@@ -176,21 +161,13 @@ class ManualPoint(RecyclingPoint):
 
         return "Manual Return"
 
-
-# ==========================================
 # UNKNOWN RECYCLING POINT
-# ==========================================
 
 class UnknownPoint(RecyclingPoint):
 
     def get_return_label(self):
 
         return "Unconfirmed Type"
-
-
-# ==========================================
-# RECYCLING POINT FACTORY
-# ==========================================
 
 def create_recycling_point(data):
 

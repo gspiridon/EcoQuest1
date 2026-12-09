@@ -1,4 +1,3 @@
-
 import re
 import sqlite3
 
@@ -8,7 +7,6 @@ from werkzeug.security import (
 )
 
 from database import get_db_connection
-
 
 # GET PROFILE INFORMATION
 

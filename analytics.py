@@ -1,4 +1,3 @@
-
 from datetime import datetime, timedelta, timezone
 from database import get_db_connection
 
@@ -30,7 +29,6 @@ def get_user_analytics(user_id):
             today.isoformat()
         )).fetchall()
 
-
         # MATERIAL DISTRIBUTION
 
         materials = conn.execute("""
@@ -47,7 +45,6 @@ def get_user_analytics(user_id):
     finally:
 
         conn.close()
-
 
     # INCLUDE DAYS WITHOUT ACTIVITY
 
@@ -72,7 +69,6 @@ def get_user_analytics(user_id):
             "total": total
         })
 
-
     # CALCULATE BAR HEIGHTS
 
     max_daily_total = max(
@@ -85,7 +81,6 @@ def get_user_analytics(user_id):
         day["height"] = round(
             day["total"] / max_daily_total * 100, 2
         )
-
 
     # CALCULATE MATERIAL PERCENTAGES
 

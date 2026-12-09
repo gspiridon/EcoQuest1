@@ -1,6 +1,4 @@
-
 from database import get_db_connection
-
 
 # ACHIEVEMENT DEFINITIONS
 
@@ -96,7 +94,6 @@ ACHIEVEMENTS = [
         "unit": "packages"
     }
 ]
-
 
 # CALCULATE USER ACHIEVEMENTS
 
